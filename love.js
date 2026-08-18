@@ -113,10 +113,15 @@ function resize() {
   document.body.classList.toggle('mobile', view.mobile);
 
   if (view.mobile) {
-    // 手机上:树按宽度缩放,抬到画面上部,情书放在下方
+    // 手机上:树按宽度缩放,开场时垂直居中,情书出现后自动让位到上方
     view.s = Math.min(W / 540, (H * 0.55) / 575);
-    view.tx = (W - VW * view.s) / 2;
-    view.ty = 8 - 105 * view.s;
+    view.tx = W / 2 - 540 * view.s; // 树中心正对屏幕中心
+    const treeH = 575 * view.s;
+    const panelH = Math.min(340, H * 0.45);
+    view.tyCenter = Math.max(8 - 105 * view.s, (H - treeH) / 2 - 105 * view.s);
+    const space = H - panelH - 8;
+    view.tyPanel = space > treeH ? (space - treeH) / 2 + 8 - 105 * view.s : view.tyCenter;
+    view.ty = panelShown ? view.tyPanel : view.tyCenter;
   } else {
     // 桌面上:按高度适配,整体居中
     view.s = H / VH;
@@ -437,6 +442,7 @@ const panel = $('#panel');
 const linesEl = $('#lines');
 const clockBox = $('#clock-box');
 const clockEl = $('#clock');
+let panelShown = false;
 
 async function typeLines() {
   const items = CONFIG.lines.map((s) => ({ text: t(s), hl: s.includes('{name}'), cls: '' }));
@@ -509,6 +515,17 @@ async function slideTree() {
 
 async function showPanel() {
   panel.classList.add('show');
+  // 手机上:树平滑上移,给情书让位
+  if (view.mobile) {
+    panelShown = true;
+    const from = view.ty, to = view.tyPanel;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 800) {
+      view.ty = from + (to - from) * easeInOut(Math.min(1, (Date.now() - t0) / 800));
+      await sleep(16);
+    }
+    view.ty = to;
+  }
   await sleep(700);
   await typeLines();
   clockBox.classList.add('show');
