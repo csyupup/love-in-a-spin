@@ -16,8 +16,8 @@
 
 /* ----------------------------- 配置 ----------------------------- */
 const CONFIG = {
-  // 对方的称呼,留空则使用开场输入框填写的内容
-  name: '',
+  // 对方的称呼
+  name: '嘉旋',
   // 你们的纪念日,计时从这一天开始
   togetherDate: '2015-09-02T09:00:00',
   // 背景音乐文件路径
@@ -592,7 +592,6 @@ canvas.addEventListener('pointerdown', (e) => {
 
 /* ------------------------- 开场与音乐 ------------------------- */
 const intro = $('#intro');
-const nameInput = $('#name');
 const startBtn = $('#start');
 const musicBtn = $('#music');
 const audio = $('#bgm');
@@ -601,8 +600,6 @@ audio.src = CONFIG.music;
 function begin() {
   if (begun) return;
   begun = true;
-  const v = nameInput.value.trim();
-  if (v) NAME = v;
   $('#clock-label').textContent = t(CONFIG.clockPrefix);
   intro.classList.add('hide');
   musicBtn.classList.add('show');
@@ -610,9 +607,6 @@ function begin() {
   runSequence();
 }
 startBtn.addEventListener('click', begin);
-nameInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') begin();
-});
 
 musicBtn.addEventListener('click', () => {
   if (audio.paused) {

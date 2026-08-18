@@ -127,25 +127,6 @@ body::after {
   margin-bottom: 24px;
 }
 
-#name {
-  width: 100%;
-  padding: 13px 18px;
-  font-size: 16px;
-  font-family: inherit;
-  color: var(--ink);
-  text-align: center;
-  border-radius: 999px;
-  border: 2px solid var(--pink);
-  background: #fff;
-  outline: none;
-  transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-#name:focus {
-  border-color: var(--rose);
-  box-shadow: 0 0 0 4px rgba(255, 77, 109, 0.15);
-}
-
 #start {
   margin-top: 16px;
   width: 100%;
