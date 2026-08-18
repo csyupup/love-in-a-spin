@@ -18,25 +18,26 @@
 const CONFIG = {
   // 对方的称呼
   name: '嘉旋',
-  // 你们的纪念日,计时从这一天开始
-  togetherDate: '2015-09-02T09:00:00',
+  // 计时起点(今天是 2026-08-18,从此日期起刚好第 999 天)
+  togetherDate: '2023-11-23T00:00:00',
   // 背景音乐文件路径
   music: 'renxi.mp3',
   // 计时器前的那句话,{name} 会替换成对方名字
-  clockPrefix: '{name}，我等你已经是',
+  clockPrefix: '{name}，我哈哈已经是',
   // 情书正文,{name} 会替换成对方名字
   lines: [
-    '不管你能否看到，我还是要把这些心里话说出来！',
-    '{name}，昨天太近，明天太远。选在今日，对你哈哈哈哈哈哈！',
+    '不管你能否看到，我还是要把心里话说出来！',
+    '{name}，昨天太近，明天太远。选在今日，对你哈哈！',
     '希望你想做的事，都能做得成；想见的人，随时能见。',
     '希望你的努力都能换来对等的回报，你的善良都不会被辜负。',
     '希望加班少一点，发薪多一点，通勤的路短一点，开心的事多一点。',
     '希望你遇到的人，都和你一样靠谱又温柔。',
     '{name}，跟我走吧，我偷电动车养你！哈哈哈！',
-    '生命是周而复始的橙黄橘绿时。',
   ],
   // 落款
-  signature: '—— 爱你的梦里北极光',
+  signature: '—— 橙黄橘绿时',
+  // 在这些句(从 1 开始数)后面换行
+  breakAfter: [1, 7],
 };
 
 /* ----------------------------- 工具 ----------------------------- */
@@ -446,7 +447,8 @@ async function typeLines() {
 
   for (let i = 0; i < items.length; i++) {
     const it = items[i], p = ps[i];
-    p.className = 'say' + (it.hl ? ' hl' : '') + (it.cls ? ' ' + it.cls : '');
+    const brk = CONFIG.breakAfter.includes(i + 1) ? ' brk' : '';
+    p.className = 'say' + (it.hl ? ' hl' : '') + (it.cls ? ' ' + it.cls : '') + brk;
     const caret = document.createElement('span');
     caret.className = 'caret';
     p.appendChild(caret);
@@ -577,6 +579,9 @@ canvas.addEventListener('pointermove', (e) => {
   }
 });
 
+// 这些阶段点哪儿都会爆出碎心花
+const BURST_PHASES = ['waiting', 'grow', 'bloom', 'slide', 'type', 'idle'];
+
 canvas.addEventListener('pointerdown', (e) => {
   const v = toVirtual(e);
   if (phase === 'waiting' && Math.hypot(v.x - SEED.x, v.y - SEED.y) < 46 * SEED.scale) {
@@ -584,8 +589,8 @@ canvas.addEventListener('pointerdown', (e) => {
       clickResolve();
       clickResolve = null;
     }
-  } else if (phase === 'idle') {
-    burst(v.x, v.y, 20); // 闲时点哪儿,哪儿就开花
+  } else if (BURST_PHASES.includes(phase)) {
+    burst(v.x, v.y, 20); // 树生长、看信、闲时点哪儿,哪儿就开花
   }
 });
 

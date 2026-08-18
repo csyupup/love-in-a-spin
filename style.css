@@ -164,11 +164,10 @@ body::after {
   width: min(400px, 40vw);
   padding: 28px 30px;
   border-radius: 24px;
-  background: var(--glass);
+  /* 半透明白纱盖在背景图上,保证文字可读;想更透改 0.55 的透明度 */
+  background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)), url("bg.jpg") center / cover no-repeat;
   border: 1px solid var(--glass-border);
   box-shadow: 0 16px 50px rgba(214, 48, 49, 0.14);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 1s ease, transform 1s ease;
@@ -187,10 +186,10 @@ body::after {
 }
 
 .say {
+  display: inline;
   font-size: 16.5px;
   line-height: 1.95;
   color: #5b3540;
-  min-height: 1.4em;
 }
 
 .say.hl {
@@ -202,10 +201,16 @@ body::after {
 }
 
 .say.sig {
+  display: block;
   text-align: right;
   color: #a3566a;
   font-style: italic;
   margin-top: 8px;
+}
+
+.say.brk {
+  display: block;
+  margin-bottom: 12px;
 }
 
 .caret {
