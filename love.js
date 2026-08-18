@@ -128,6 +128,12 @@ function resize() {
     view.tx = (W - VW * view.s) / 2;
     view.ty = 0;
   }
+
+  // 屏幕尺寸变化后,解锁并重锁面板高度(打字完成后才重锁,避免打字中测量不准)
+  if (panelShown) {
+    panel.style.height = '';
+    if (phase === 'idle') panel.style.height = panel.offsetHeight + 'px';
+  }
 }
 addEventListener('resize', resize);
 
@@ -444,11 +450,24 @@ const clockBox = $('#clock-box');
 const clockEl = $('#clock');
 let panelShown = false;
 
-async function typeLines() {
+function buildItems() {
   const items = CONFIG.lines.map((s) => ({ text: t(s), hl: s.includes('{name}'), cls: '' }));
   items.push({ text: t(CONFIG.signature), hl: false, cls: 'sig' });
+  return items;
+}
 
-  linesEl.innerHTML = items.map(() => '<p class="say"></p>').join('');
+// 渲染全部行(用于预排版量高,也是打字完成后的最终形态)
+function renderItems(items) {
+  return items
+    .map((it, i) => {
+      const cls = 'say' + (it.hl ? ' hl' : '') + (it.cls ? ' ' + it.cls : '') + (CONFIG.breakAfter.includes(i + 1) ? ' brk' : '');
+      const text = it.hl ? it.text.replaceAll(NAME, `<b class="nm">${NAME}</b>`) : it.text;
+      return `<p class="${cls}">${text}</p>`;
+    })
+    .join('');
+}
+
+async function typeLines(items) {  linesEl.innerHTML = items.map(() => '<p class="say"></p>').join('');
   const ps = linesEl.querySelectorAll('.say');
 
   for (let i = 0; i < items.length; i++) {
@@ -514,6 +533,17 @@ async function slideTree() {
 }
 
 async function showPanel() {
+  // 预排版:把全文(含时钟占位)先渲染一遍,量出面板最终高度并锁定,
+  // 这样逐字打字过程中面板高度始终不变,不会一下一下地跳动
+  const items = buildItems();
+  linesEl.innerHTML = renderItems(items);
+  clockBox.classList.add('show');
+  clockEl.innerHTML = '第 <span class="digit">9999</span> 天 <span class="digit">99</span> 小时 <span class="digit">99</span> 分钟 <span class="digit">99</span> 秒';
+  panel.style.height = panel.offsetHeight + 'px';
+  clockBox.classList.remove('show');
+  clockEl.innerHTML = '';
+  linesEl.innerHTML = '';
+
   panel.classList.add('show');
   // 手机上:树平滑上移,给情书让位
   if (view.mobile) {
@@ -526,8 +556,9 @@ async function showPanel() {
     }
     view.ty = to;
   }
+  panelShown = true;
   await sleep(700);
-  await typeLines();
+  await typeLines(items);
   clockBox.classList.add('show');
   startClock();
 }
