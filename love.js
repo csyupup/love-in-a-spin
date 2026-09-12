@@ -18,26 +18,36 @@
 const CONFIG = {
   // 对方的称呼
   name: '嘉旋',
-  // 计时起点(今天是 2026-08-18,从此日期起刚好第 999 天)
-  togetherDate: '2023-11-23T00:00:00',
+  // 计时起点(2026-09-12 是第 999 天)
+  togetherDate: '2023-12-18T00:00:00',
   // 背景音乐文件路径
   music: 'renxi.mp3',
   // 计时器前的那句话,{name} 会替换成对方名字
-  clockPrefix: '{name}，我哈哈已经是',
+  clockPrefix: '{name}，我告白已经是',
   // 情书正文,{name} 会替换成对方名字
   lines: [
-    '不管你能否看到，我还是要把心里话说出来！',
-    '{name}，昨天太近，明天太远。选在今日，对你哈哈！',
-    '希望你想做的事，都能做得成；想见的人，随时能见。',
-    '希望你的努力都能换来对等的回报，你的善良都不会被辜负。',
-    '希望加班少一点，发薪多一点，通勤的路短一点，开心的事多一点。',
-    '希望你遇到的人，都和你一样靠谱又温柔。',
-    '{name}，跟我走吧，我偷电动车养你！哈哈哈！',
+    '{name}，最初让我心动的，是你的可爱与温柔；后来让我确信爱上你的，是你的认真、善良和藏在细节里的体贴。你让我更向往以后的生活，也让我想成为更好的自己。我爱的不只是你的模样，更是完整而真实的你，不管你是什么样的，都是最好的你，最爱的你。',
+    '{name}，我喜欢你，跟我走吧，我偷电动车养你！ฅ՞•ﻌ•՞ฅ',
   ],
   // 落款
-  signature: '—— 橙黄橘绿时',
+  signature: '—— 闪耀',
   // 在这些句(从 1 开始数)后面换行
-  breakAfter: [1, 7],
+  breakAfter: [1, 2],
+};
+
+const INTENTIONS = {
+  understand: {
+    title: '我懂你',
+    copy: '我懂你的认真、辛苦和偶尔的小情绪，也愿意一直站在你这边。',
+  },
+  remember: {
+    title: '我记得',
+    copy: '你随口说过的小事，我都愿意认真记住。',
+  },
+  promise: {
+    title: '我答应',
+    copy: '我答应把爱落进每一天，多一点陪伴，多一点体谅，认真走好往后的日子。',
+  },
 };
 
 /* ----------------------------- 工具 ----------------------------- */
@@ -127,6 +137,8 @@ function resize() {
     view.s = H / VH;
     view.tx = (W - VW * view.s) / 2;
     view.ty = 0;
+    const desktopTreeCenter = view.tx + (540 + 260) * view.s;
+    intentions.style.setProperty('--tree-center-x', `${desktopTreeCenter}px`);
   }
 
   // 屏幕尺寸变化后,解锁并重锁面板高度(打字完成后才重锁,避免打字中测量不准)
@@ -448,7 +460,36 @@ const panel = $('#panel');
 const linesEl = $('#lines');
 const clockBox = $('#clock-box');
 const clockEl = $('#clock');
+const intentions = $('#intentions');
+const intentionNote = $('#intention-note');
+const intentionNoteTitle = $('#intention-note-title');
+const intentionNoteCopy = $('#intention-note-copy');
+const intentionButtons = [...document.querySelectorAll('.intention-heart')];
 let panelShown = false;
+let activeIntention = null;
+
+for (const intentionButton of intentionButtons) {
+  intentionButton.addEventListener('click', () => {
+    const isOpen = intentionButton === activeIntention;
+    const active = isOpen ? null : intentionButton;
+    intentionButtons.forEach((button) => {
+      button.setAttribute('aria-expanded', isOpen ? 'false' : String(button === active));
+    });
+    activeIntention = active;
+
+    if (!active) {
+      intentionNote.classList.remove('show');
+      intentionNote.hidden = true;
+      return;
+    }
+
+    const item = INTENTIONS[active.dataset.intention];
+    intentionNoteTitle.textContent = item.title;
+    intentionNoteCopy.textContent = item.copy;
+    intentionNote.hidden = false;
+    requestAnimationFrame(() => intentionNote.classList.add('show'));
+  });
+}
 
 function buildItems() {
   const items = CONFIG.lines.map((s) => ({ text: t(s), hl: s.includes('{name}'), cls: '' }));
@@ -606,6 +647,10 @@ async function runSequence() {
   // 6. 树滑向右侧,给情书让位
   phase = 'slide';
   await slideTree();
+
+  // 三颗心意随盛开的树一起出现
+  intentions.classList.add('show');
+  await sleep(REDUCED ? 100 : 450);
 
   // 7. 情书打字 + 计时
   phase = 'type';
